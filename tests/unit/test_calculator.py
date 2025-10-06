@@ -43,5 +43,9 @@ class TestMultiplyDivideWithValidation:
         with pytest.raises(TypeError, match="Division requires numeric inputs"):
             divide("10", 2)
 
+<<<<<<< HEAD
 
 
+=======
+# TODO: Students will add TestMultiplyDivide class
+>>>>>>> 71b93e67e5718e268a8b2521fca7b0e75f02af2a
