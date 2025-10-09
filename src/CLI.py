@@ -9,12 +9,7 @@ from calculator import add, subtract, multiply, divide, power, square_root
 @click.argument("num2", type=float, required=False)
 def calculate(operation, num1, num2=None):
     """Simple calculator CLI"""
-
     try:
-        if num2 is None and operation not in ["square_root"]:
-            click.echo(f"Missing second number for operation '{operation}'")
-            sys.exit(1)
-
         if operation == "add":
             result = add(num1, num2)
         elif operation == "subtract":
@@ -25,7 +20,7 @@ def calculate(operation, num1, num2=None):
             result = divide(num1, num2)
         elif operation == "power":
             result = power(num1, num2)
-        elif operation == "square_root":
+        elif operation == "square_root" or operation == "sqrt":
             result = square_root(num1)
         else:
             click.echo(f"Unknown operation: {operation}")
