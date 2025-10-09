@@ -9,10 +9,17 @@ class TestCLIIntegration:
     """Test CLI application integrating with calculator module (in-process)"""
 
     def run_cli(self, *args):
+
         """Invoke Click CLI in-process so coverage is measured."""
         from src.CLI import calculate
         runner = CliRunner()
         return runner.invoke(calculate, list(args))
+
+        """Helper method to run CLI and capture output"""
+        cmd = [sys.executable, "src/CLI.py"] + list(args)
+        result = subprocess.run(cmd, capture_output=True, text=True, cwd=".")
+        return result
+
 
     def test_cli_add_integration(self):
         res = self.run_cli("add", "5", "3")
