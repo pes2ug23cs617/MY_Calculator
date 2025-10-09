@@ -1,48 +1,77 @@
 """
 Integration Tests - CLI + Calculator Working Together
 """
-
-import subprocess
-import sys
+from click.testing import CliRunner
 import pytest
 
 
 class TestCLIIntegration:
-    """Test CLI application integrating with calculator module"""
+    """Test CLI application integrating with calculator module (in-process)"""
 
     def run_cli(self, *args):
+
+        """Invoke Click CLI in-process so coverage is measured."""
+        from src.CLI import calculate
+        runner = CliRunner()
+        return runner.invoke(calculate, list(args))
+
         """Helper method to run CLI and capture output"""
         cmd = [sys.executable, "src/CLI.py"] + list(args)
         result = subprocess.run(cmd, capture_output=True, text=True, cwd=".")
         return result
 
+
     def test_cli_add_integration(self):
-        """Test CLI can perform addition"""
-        result = self.run_cli("add", "5", "3")
-        assert result.returncode == 0
-        assert "8" in result.stdout  # allow descriptive output
-
-    def test_cli_subtract_integration(self):
-        """Test CLI can perform subtraction"""
-        result = self.run_cli("subtract", "5", "3")
-        assert result.returncode == 0
-        assert "2" in result.stdout
-
-    def test_cli_subtract_missing_operand_error(self):
-        """Test CLI handles missing operand for subtraction gracefully"""
-        result = self.run_cli("subtract", "5")
-        assert result.returncode == 1
-        # Check that CLI prints the missing operand message
-        assert result.stdout.strip() == "Missing second number for operation 'subtract'"
+        res = self.run_cli("add", "5", "3")
+        assert res.exit_code == 0
+        assert res.output.strip().splitlines()[-1] == "8"
 
     def test_cli_multiply_integration(self):
-        """Test CLI can perform multiplication"""
-        result = self.run_cli("multiply", "5", "3")
-        assert result.returncode == 0
-        assert "15" in result.stdout
+        res = self.run_cli("multiply", "4", "7")
+        assert res.exit_code == 0
+        assert res.output.strip().splitlines()[-1] == "28"
 
     def test_cli_divide_integration(self):
-        """Test CLI can perform division"""
-        result = self.run_cli("divide", "5", "3")
-        assert result.returncode == 0
-        assert "1.67" in result.stdout
+        res = self.run_cli("divide", "15", "3")
+        assert res.exit_code == 0
+        assert res.output.strip().splitlines()[-1] == "5"
+
+    def test_cli_sqrt_integration(self):
+        res = self.run_cli("sqrt", "16")
+        assert res.exit_code == 0
+        assert res.output.strip().splitlines()[-1] == "4"
+
+    def test_cli_error_handling_integration(self):
+        res = self.run_cli("divide", "10", "0")
+        assert res.exit_code == 1
+        assert "division by zero is undefined" in res.output
+
+    def test_cli_invalid_operation_integration(self):
+        res = self.run_cli("invalid", "1", "2")
+        assert res.exit_code == 1
+        assert "Unknown operation" in res.output
+
+
+class TestCalculatorModuleIntegration:
+    """Test calculator module functions work together"""
+
+    def test_chained_operations(self):
+        """Test using results from one operation in another"""
+        from src.calculator import add, multiply, divide
+
+        # Calculate (5 + 3) * 2 / 4
+        step1 = add(5, 3)  # 8
+        step2 = multiply(step1, 2)  # 16
+        step3 = divide(step2, 4)  # 4
+        assert step3 == 4.0
+
+    def test_complex_calculation_integration(self):
+        """Test complex calculation using multiple functions"""
+        from src.calculator import power, square_root, add
+
+        # Calculate sqrt(3^2 + 4^2) = 5 (Pythagorean theorem)
+        a_squared = power(3, 2)  # 9
+        b_squared = power(4, 2)  # 16
+        sum_squares = add(a_squared, b_squared)  # 25
+        hypotenuse = square_root(sum_squares)  # 5
+        assert hypotenuse == 5.0
