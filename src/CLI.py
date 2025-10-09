@@ -1,11 +1,5 @@
-"""
-Command Line Interface for Calculator
-Example: python src/cli.py add 5 3
-"""
-
 import sys
 import click
-
 from calculator import add, subtract, multiply, divide, power, square_root
 
 
@@ -17,6 +11,10 @@ def calculate(operation, num1, num2=None):
     """Simple calculator CLI"""
 
     try:
+        if num2 is None and operation not in ["square_root"]:
+            click.echo(f"Missing second number for operation '{operation}'")
+            sys.exit(1)
+
         if operation == "add":
             result = add(num1, num2)
         elif operation == "subtract":
@@ -46,18 +44,6 @@ def calculate(operation, num1, num2=None):
         click.echo(f"Unexpected error: {e}")
         sys.exit(1)
 
-try:
-    if operation == "add":
-        result = add(num1, num2)
-    elif operation == "subtract":
-        result = subtract(num1, num2)
-    elif operation == "multiply":
-        result = multiply(num1, num2)
-    elif operation == "divide":
-        result = divide(num1, num2)
-    else:
-        click.echo(f"Unknown operation: {operation}")
-        sys.exit(1)
 
 if __name__ == "__main__":
     calculate()
